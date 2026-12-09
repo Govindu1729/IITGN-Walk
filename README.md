@@ -1,6 +1,6 @@
-# IITGN Walk - Campus Navigation Intelligence
+# IITGN Walk — Campus Navigation
 
-A **campus-specific** smart walking-route & travel-time platform for **IIT Gandhinagar (IITGN)**.
+A campus-specific smart walking-route and travel-time platform for IIT Gandhinagar (IITGN).
 
 Unlike generic map apps, the routing graph is built from IITGN's internal roads, paths, and
 decision nodes — *not* third-party street tiles — and it learns from student-generated walking
@@ -11,23 +11,23 @@ data to refine travel-time predictions over time.
 
 ---
 
-## ✨ Key Features
+## Features
 
 | Feature | Description |
 |---------|-------------|
-| **Multi-objective routing** | Computes Fastest, Shortest, Easiest, and one Alternative route simultaneously |
-| **Mode-aware ETAs** | Relaxed / Normal / Hurry profiles with tunable walking speeds |
-| **Continuous learning** | Campus walking speed per mode recomputed from actual journey data |
-| **Self-contained map** | Campus drawn from our own GeoJSON dataset — no proprietary map tiles |
-| **Emergency SOS** | Floating SOS button with nearest security post contact |
-| **Gamification** | 12 badges + 6 weekly walking challenges with leaderboard |
-| **POI Detail Cards** | 21+ campus locations with hours, amenities, capacity, contact info |
-| **i18n** | English, Hindi, Gujarati |
-| **PWA** | Installable offline-capable web app |
+| Multi-objective routing | Computes Fastest, Shortest, Easiest, and one Alternative route simultaneously |
+| Mode-aware ETAs | Relaxed / Normal / Hurry profiles with tunable walking speeds |
+| Continuous learning | Campus walking speed per mode recomputed from actual journey data |
+| Self-contained map | Campus drawn from our own GeoJSON dataset — no proprietary map tiles |
+| Emergency SOS | Floating SOS button with nearest security post contact |
+| Gamification | 12 badges + 6 weekly walking challenges with leaderboard |
+| POI detail cards | 21+ campus locations with hours, amenities, capacity, contact info |
+| i18n | English, Hindi, Gujarati |
+| PWA | Installable, offline-capable web app |
 
 ---
 
-## 🚀 Quick Start
+## Quick start
 
 ```bash
 # 1. Clone the repository
@@ -52,7 +52,7 @@ bun run dev
 
 ---
 
-## 📁 Project Structure
+## Project structure
 
 ```
 iitgn-walk/
@@ -75,7 +75,7 @@ iitgn-walk/
 
 ---
 
-## 🛠️ Development Commands
+## Development commands
 
 | Command | Description |
 |---------|-------------|
@@ -88,45 +88,45 @@ iitgn-walk/
 
 ---
 
-## 🔧 Environment Variables
+## Environment variables
 
 | Variable | Required | Example |
 |----------|----------|---------|
-| `DATABASE_URL` | ✅ | `postgresql://user:pass@host:5432/db?sslmode=require` |
-| `DB_PROVIDER` | ✅ | `postgresql` (or `sqlite` for local dev) |
+| `DATABASE_URL` | yes | `postgresql://user:***@host:5432/db?sslmode=require` |
+| `DB_PROVIDER` | yes | `postgresql` (or `sqlite` for local dev) |
 
 Copy `.env.example` to `.env` and fill in your values. `.env` is gitignored — never commit real credentials.
 
 ---
 
-## 📚 Extended Documentation
+## Documentation
 
 | Document | Location | Contents |
 |----------|----------|----------|
-| **API Reference** | `docs/API.md` | All API endpoints, request/response schemas |
-| **Deployment** | `docs/DEPLOY.md` | Vercel, Netlify, Railway setup guides |
-| **Migration** | `docs/MIGRATION.md` | SQLite → PostgreSQL migration steps |
-| **Contributing** | `CONTRIBUTING.md` | Contributor onboarding & code standards |
-| **Community** | `COMMUNITY.md` | Feature submission & project governance |
+| API reference | `docs/API.md` | All API endpoints, request/response schemas |
+| Deployment | `docs/DEPLOY.md` | Vercel, Netlify, Railway setup guides |
+| Migration | `docs/MIGRATION.md` | SQLite → PostgreSQL migration steps |
+| Contributing | `CONTRIBUTING.md` | Contributor onboarding & code standards |
+| Community | `COMMUNITY.md` | Feature submission & project governance |
 
 ---
 
-## 📖 Routing Overview
+## Routing overview
 
 The routing engine uses **Dijkstra** and **A\*** with multi-objective cost functions:
 
-| Objective | Cost Metric | Best For |
+| Objective | Cost metric | Best for |
 |-----------|-------------|----------|
-| **FASTEST** | Predicted travel time | Quickest route |
-| **SHORTEST** | Geometric distance | Fewest metres |
-| **EASIEST** | Time + difficulty surcharge | Accessibility, no stairs |
+| FASTEST | Predicted travel time | Quickest route |
+| SHORTEST | Geometric distance | Fewest metres |
+| EASIEST | Time + difficulty surcharge | Accessibility, no stairs |
 
 After each completed journey, campus-level walking speeds are recomputed:
 `Σdistance / Σtime`, blended with defaults until ≥30 samples exist.
 
 ---
 
-## ⚠️ Important Notes
+## Important notes
 
 - **Seed data** (`src/lib/campus/seed.ts`) is a manually-entered representative reconstruction of the IITGN campus. Replace with verified GPS survey data before production use.
 - **Database**: SQLite for local development; PostgreSQL (Neon) recommended for production. See `docs/MIGRATION.md`.
@@ -134,7 +134,7 @@ After each completed journey, campus-level walking speeds are recomputed:
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for:
 - Development workflow & commit conventions
@@ -143,6 +143,6 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for:
 
 ---
 
-## 📄 License
+## License
 
 Private project. All rights reserved.

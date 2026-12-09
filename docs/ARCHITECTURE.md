@@ -1,4 +1,4 @@
-# 🏗️ Architecture — IITGN Walk
+# Architecture — IITGN Walk
 
 > Documents the current system architecture of the IITGN Walk campus navigation platform.
 > Reviewed and refreshed during the 2026-10-20 morning checkup. No live architecture changes were made — this is a record of the existing design.

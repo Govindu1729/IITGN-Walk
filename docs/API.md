@@ -6,7 +6,7 @@
 
 ## Endpoints
 
-### 🗺️ Campus & Routing
+### Campus & routing
 
 #### GET /api/campus
 Returns full campus GeoJSON dataset (buildings, paths, POIs).
@@ -75,7 +75,7 @@ Returns aggregated statistics.
 #### GET /api/profiles
 Returns current walking-speed model.
 
-### 🎯 Additional Endpoints
+### Additional endpoints
 
 #### GET /api/campus-activity
 Returns live activity data (simulated walkers, heatmap).

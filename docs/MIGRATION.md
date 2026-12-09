@@ -1,4 +1,4 @@
-# 🔄 Database Migration Guide
+# Database migration guide
 
 ## From SQLite to PostgreSQL
 

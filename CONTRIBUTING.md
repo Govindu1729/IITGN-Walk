@@ -1,8 +1,8 @@
 # Contributing to IITGN Walk
 
-Thank you for your interest in contributing! This guide will help you get started.
+This guide covers how to set up a development environment and get a change merged.
 
-## 🌟 How to Contribute
+## How to contribute
 
 ### 1. Fork and Clone
 ```bash
@@ -34,7 +34,7 @@ bun run dev
 - Describe what you changed
 - Update documentation if needed
 
-## 📝 Coding Standards
+## Coding standards
 
 ### TypeScript
 - Use strict mode (`noImplicitAny: true`)
@@ -52,7 +52,7 @@ bun run dev
 - Validate all inputs with Zod
 - Return consistent error formats
 
-## 🔧 Development Workflow
+## Development workflow
 
 ### Commit Messages
 Use conventional commits:
@@ -67,16 +67,14 @@ Use conventional commits:
 - CI checks must pass
 - Address all review comments
 
-## 🐛 Reporting Issues
+## Reporting issues
 
 Use the GitHub issue templates:
 - **Bug Report:** Include steps to reproduce
 - **Feature Request:** Describe the use case
 
-## 💬 Questions?
+## Questions
 
 Open a discussion on GitHub or contact the maintainers.
 
----
 
-*Thank you for making IITGN Walk better!*

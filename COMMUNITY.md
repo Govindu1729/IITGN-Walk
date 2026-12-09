@@ -1,10 +1,10 @@
-# 🤝 IITGN Walk — Community Development Guide
+# IITGN Walk — Community development guide
 
-This guide helps contributors integrate features, submit code, and sync with the project.
+How to integrate features, submit code, and sync with the project.
 
 ---
 
-## 📦 Local Setup
+## Local setup
 
 ### Prerequisites
 ```bash
@@ -43,7 +43,7 @@ git push origin main
 
 ---
 
-## 🔧 Development Guidelines
+## Development guidelines
 
 ### 1. Project Structure
 ```
@@ -88,7 +88,7 @@ bun run db:push  # Verify DB changes
 
 ---
 
-## 📝 Documentation Sync
+## Documentation sync
 
 ### Obsidian Integration
 
@@ -123,7 +123,7 @@ Daily dev logs go to:
 
 ---
 
-## 🌟 Feature Submission Template
+## Feature submission template
 
 ```markdown
 ## Feature Proposal: <Name>
@@ -149,7 +149,7 @@ Estimated effort: <X hours>
 
 ---
 
-## 🔒 Security & Privacy
+## Security & privacy
 
 - **Never** commit `.env` files with secrets
 - **Always** use `.env.example` for documentation
@@ -163,7 +163,7 @@ If using external APIs:
 
 ---
 
-## 📬 Support
+## Support
 
 - **Issues**: GitHub Issues tab
 - **Discussions**: GitHub Discussions
@@ -171,7 +171,7 @@ If using external APIs:
 
 ---
 
-## 🚀 Community Features Checklist
+## Community features checklist
 
 - [ ] GitHub Actions CI/CD pipeline
 - [ ] Code of Conduct

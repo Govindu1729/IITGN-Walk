@@ -1,4 +1,4 @@
-# 🚀 Deployment Guide
+# Deployment guide
 
 ## Vercel Setup
 
