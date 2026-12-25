@@ -67,12 +67,11 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { CATEGORY_LABELS } from "@/lib/routing/types";
-import { pathLengthM, haversine } from "@/lib/geo/geo";
-import { getPoiDetails, isPoiOpen } from "@/lib/campus/poi-details";
-import { hasIndoorPlan } from "@/lib/campus/indoor-plans";
+import { pathLengthM } from "@/lib/geo/geo";
 import { IndoorPlanView } from "@/components/map/indoor-plan-view";
+import { PoiDetailCard } from "@/components/map/poi-detail-card";
+import { MapLegend } from "@/components/map/map-legend";
+import { SiteFooter } from "@/components/site-footer";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { HeaderControls } from "@/components/header-controls";
 import { cn } from "@/lib/utils";
@@ -1060,25 +1059,8 @@ export default function Home() {
               </div>
             )}
 
-            {/* Legend — premium glassmorphic styling with route color dots,
-                subtle gradients, and a focus-visible ring for keyboard users. */}
-            <div className="pointer-events-auto absolute bottom-3 left-10 rounded-xl border border-border/60 bg-background/85 p-2.5 text-[10px] shadow-premium-2 backdrop-blur-md transition-all duration-200 hover:bg-background/95 focus-within:ring-2 focus-within:ring-teal-400/40">
-              <div className="mb-1.5 flex items-center gap-1.5">
-                <Route className="h-3 w-3 text-teal-600 dark:text-teal-400" />
-                <span className="font-semibold uppercase tracking-wider text-muted-foreground">
-                  Routes
-                </span>
-              </div>
-              <div className="space-y-0.5">
-                <LegendRow color="#0d9488" label="Fastest" />
-                <LegendRow color="#d97706" label="Shortest" />
-                <LegendRow color="#7c3aed" label="Easiest" />
-                <LegendRow color="#e11d48" label="Alternative" dashed />
-                {replayTrace.length > 0 && (
-                  <LegendRow color="#059669" label="Replay trace" dashed />
-                )}
-              </div>
-            </div>
+            {/* Legend — premium glassmorphic styling with route color dots */}
+            <MapLegend showReplay={replayTrace.length > 0} />
 
             {/* Walking Buddy overlay — small floating card shown only while
                 a journey is active. Mirrors the in-planner panel but is
@@ -1094,212 +1076,35 @@ export default function Home() {
             )}
 
             {/* POI rich detail card (when a POI is clicked on the map) */}
-            {poiSelected && (() => {
-              const details = getPoiDetails(poiSelected.slug);
-              const openStatus = isPoiOpen(details?.openingHours);
-              return (
-                <div className="glass absolute right-3 top-3 w-64 max-h-[80vh] overflow-y-auto rounded-xl p-3">
-                  <div className="mb-1.5 flex items-start justify-between">
-                    <div className="flex items-start gap-1.5">
-                      <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-600" />
-                      <div>
-                        <p className="text-xs font-semibold">{poiSelected.name}</p>
-                        <p className="text-[10px] text-muted-foreground">
-                          {CATEGORY_LABELS[poiSelected.category] ?? poiSelected.category}
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => setPoiSelected(null)}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  {/* Description */}
-                  {details?.description && (
-                    <p className="mb-2 text-[10px] leading-snug text-muted-foreground">
-                      {details.description}
-                    </p>
-                  )}
-                  {/* Opening hours with open/closed status */}
-                  {details?.openingHours && (
-                    <div className="mb-1.5 flex items-center gap-1.5 text-[10px]">
-                      <Clock className="h-3 w-3 shrink-0 text-muted-foreground" />
-                      <span className="text-muted-foreground">{details.openingHours}</span>
-                      <Badge className={cn(
-                        "text-[8px] px-1 py-0",
-                        openStatus === "open" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" :
-                        openStatus === "closed" ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300" :
-                        "bg-muted text-muted-foreground",
-                      )}>
-                        {openStatus === "open" ? "Open" : openStatus === "closed" ? "Closed" : "Hours vary"}
-                      </Badge>
-                    </div>
-                  )}
-                  {/* Amenities as badges */}
-                  {details?.amenities && details.amenities.length > 0 && (
-                    <div className="mb-1.5 flex flex-wrap gap-1">
-                      {details.amenities.map((a) => (
-                        <Badge key={a} variant="outline" className="text-[8px] px-1.5 py-0 gap-0.5">
-                          {a === "Wi-Fi" && <Wifi className="h-2 w-2" />}
-                          {a === "AC" && <Zap className="h-2 w-2" />}
-                          {a === "Café" && <Coffee className="h-2 w-2" />}
-                          {a}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                  {/* Tags */}
-                  {details?.tags && details.tags.length > 0 && (
-                    <div className="mb-1.5 flex flex-wrap gap-1">
-                      {details.tags.map((tag) => (
-                        <Badge key={tag} className="bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-300 text-[8px] px-1.5 py-0">
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                  {/* Capacity + Floor count */}
-                  {(details?.capacity || details?.floorCount) && (
-                    <div className="mb-1.5 flex items-center gap-3 text-[10px] text-muted-foreground">
-                      {details.capacity && (
-                        <span className="flex items-center gap-1">
-                          <Users className="h-3 w-3" />
-                          Cap: {details.capacity}
-                        </span>
-                      )}
-                      {details.floorCount && (
-                        <span className="flex items-center gap-1">
-                          <Building2 className="h-3 w-3" />
-                          {details.floorCount} floor{details.floorCount > 1 ? "s" : ""}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  {/* Departments */}
-                  {details?.departments && details.departments.length > 0 && (
-                    <div className="mb-1.5">
-                      <p className="text-[9px] font-semibold text-muted-foreground mb-0.5">Departments</p>
-                      {details.departments.map((d) => (
-                        <p key={d} className="text-[10px] text-muted-foreground">• {d}</p>
-                      ))}
-                    </div>
-                  )}
-                  {/* Contact */}
-                  {details?.contactNumber && (
-                    <p className="mb-1.5 flex items-center gap-1 text-[10px]">
-                      <ShieldAlert className="h-3 w-3 text-muted-foreground" />
-                      <span className="text-emerald-700 dark:text-emerald-400 font-medium">{details.contactNumber}</span>
-                    </p>
-                  )}
-                  {/* Distance from center */}
-                  {campus && (
-                    <p className="mb-2 flex items-center gap-0.5 text-[10px] text-muted-foreground">
-                      <MapPin className="h-2.5 w-2.5" />
-                      {haversine(
-                        { lat: campus.center.lat, lng: campus.center.lng },
-                        { lat: poiSelected.lat, lng: poiSelected.lng },
-                      ).toFixed(0)}m from center
-                    </p>
-                  )}
-                  {/* Action buttons */}
-                  <div className="flex gap-1.5">
-                    {/* Star / Favorite toggle — placed FIRST so it's prominent.
-                        Filled amber when favorited, outline when not. */}
-                    {(() => {
-                      const fav = store.isFavorite(poiSelected.slug);
-                      return (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className={cn(
-                            "h-7 w-7 shrink-0 p-0",
-                            fav
-                              ? "border-amber-300 bg-amber-50 text-amber-600 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-950/70"
-                              : "text-muted-foreground hover:border-amber-300 hover:bg-amber-50 hover:text-amber-600 dark:hover:border-amber-800 dark:hover:bg-amber-950/30 dark:hover:text-amber-300",
-                          )}
-                          onClick={() => {
-                            const wasFav = store.isFavorite(poiSelected.slug);
-                            store.toggleFavorite(poiSelected.slug);
-                            toast.success(
-                              wasFav ? "Removed from favorites" : "Added to favorites",
-                            );
-                          }}
-                          aria-label={
-                            fav ? "Remove from favorites" : "Add to favorites"
-                          }
-                          aria-pressed={fav}
-                          title={fav ? "Remove from favorites" : "Add to favorites"}
-                        >
-                          <Star
-                            className={cn(
-                              "h-3.5 w-3.5",
-                              fav && "fill-amber-500 text-amber-500",
-                            )}
-                          />
-                        </Button>
-                      );
-                    })()}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-7 flex-1 gap-1 text-[11px]"
-                      onClick={() => {
-                        store.setUseGpsOrigin(false);
-                        store.setFrom(poiSelected.slug);
-                        setPoiSelected(null);
-                        toast.success(`From set to ${poiSelected.name}`);
-                      }}
-                    >
-                      <Plus className="h-3 w-3" />
-                      From
-                    </Button>
-                    <Button
-                      size="sm"
-                      className="h-7 flex-1 gap-1 bg-teal-700 text-[11px] hover:bg-teal-800"
-                      onClick={() => {
-                        store.setTo(poiSelected.slug);
-                        setPoiSelected(null);
-                        toast.success(`To set to ${poiSelected.name}`);
-                      }}
-                    >
-                      <ArrowRight className="h-3 w-3" />
-                      To
-                    </Button>
-                  </div>
-                  {/* Navigate button */}
-                  <Button
-                    size="sm"
-                    className="mt-1.5 w-full gap-1.5 bg-emerald-600 text-[11px] text-white hover:bg-emerald-700"
-                    onClick={() => {
-                      store.setTo(poiSelected.slug);
-                      setPoiSelected(null);
-                      handleComputeRef.current?.();
-                      toast.success(`Navigating to ${poiSelected.name}`);
-                    }}
-                  >
-                    <Navigation2 className="h-3 w-3" />
-                    Navigate Here
-                  </Button>
-                  {/* View Floor Plan button — only when this building has an indoor plan */}
-                  {hasIndoorPlan(poiSelected.slug) && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="mt-1.5 w-full gap-1.5 border-teal-300 bg-teal-50 text-[11px] text-teal-800 hover:bg-teal-100 hover:text-teal-900 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-200 dark:hover:bg-teal-900/60"
-                      onClick={() => {
-                        setIndoorPlanBuilding(poiSelected.slug);
-                        setPoiSelected(null);
-                      }}
-                    >
-                      <DoorOpen className="h-3 w-3" />
-                      View Floor Plan
-                    </Button>
-                  )}
-                </div>
-              );
-            })()}
+            {poiSelected && (
+              <PoiDetailCard
+                poi={poiSelected}
+                campus={campus!}
+                store={store}
+                onClose={() => setPoiSelected(null)}
+                onSetFrom={(slug) => {
+                  store.setUseGpsOrigin(false);
+                  store.setFrom(slug);
+                  setPoiSelected(null);
+                  toast.success(`From set to ${poiSelected.name}`);
+                }}
+                onSetTo={(slug) => {
+                  store.setTo(slug);
+                  setPoiSelected(null);
+                  toast.success(`To set to ${poiSelected.name}`);
+                }}
+                onNavigate={(slug) => {
+                  store.setTo(slug);
+                  setPoiSelected(null);
+                  handleComputeRef.current?.();
+                  toast.success(`Navigating to ${poiSelected.name}`);
+                }}
+                onViewFloorPlan={(slug) => {
+                  setIndoorPlanBuilding(slug);
+                  setPoiSelected(null);
+                }}
+              />
+            )}
 
             {/* Map actions: recenter + share */}
             <div className="absolute right-3 top-3 flex gap-1.5">
@@ -1341,38 +1146,7 @@ export default function Home() {
       )}
 
       {/* Footer */}
-      <footer className="mt-auto border-t bg-card/80 backdrop-blur-sm" style={{ borderTop: "1px solid transparent", borderImage: "linear-gradient(to right, oklch(0.6 0.12 180 / 0.3), oklch(0.65 0.15 160 / 0.4), oklch(0.6 0.12 180 / 0.3)) 1" }}>
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-2 px-4 py-3 text-[11px] text-muted-foreground sm:grid-cols-3 sm:gap-4">
-          <div className="flex items-center gap-2 sm:justify-start justify-center">
-            <span className="flex h-5 w-5 items-center justify-center rounded-md bg-gradient-to-br from-teal-600 to-emerald-700 text-white">
-              <Footprints className="h-2.5 w-2.5" />
-            </span>
-            <span>
-              <span className="font-medium text-foreground/80">IITGN Walk</span> · Campus Navigation
-            </span>
-          </div>
-          <div className="text-center">
-            <span className="font-medium text-foreground/80">Routing:</span>{" "}
-            Dijkstra + A* · Self-contained GeoJSON
-          </div>
-          <div className="text-center sm:text-right">
-            <span className="font-medium text-foreground/80">Learning:</span>{" "}
-            Σdist/Σtime campus speed adaptation
-          </div>
-        </div>
-        <div className="mx-auto flex max-w-6xl flex-col gap-1 border-t px-4 py-2 text-center text-[10px] text-muted-foreground/70 sm:flex-row sm:justify-between sm:text-left">
-          <p className="flex items-center justify-center gap-1 sm:justify-start">
-            <Footprints className="h-3 w-3" />
-            IITGN Walk © {new Date().getFullYear()}
-          </p>
-          <p>
-            Seed dataset is representative —{" "}
-            <span className="font-medium text-foreground/50">
-              replace with verified geospatial data before production use
-            </span>
-          </p>
-        </div>
-      </footer>
+      <SiteFooter />
 
       {/* Onboarding welcome dialog — shows only on first visit */}
       <WelcomeDialog />
@@ -1410,28 +1184,3 @@ export default function Home() {
     </div>
   );
 }
-
-function LegendRow({
-  color,
-  label,
-  dashed,
-}: {
-  color: string;
-  label: string;
-  dashed?: boolean;
-}) {
-  return (
-    <div className="flex items-center gap-1.5 py-0.5">
-      <span
-        className="inline-block h-2.5 w-5 rounded-full"
-        style={{
-          background: dashed
-            ? `repeating-linear-gradient(90deg, ${color} 0 4px, transparent 4px 6px)`
-            : color,
-        }}
-      />
-      <span>{label}</span>
-    </div>
-  );
-}
-

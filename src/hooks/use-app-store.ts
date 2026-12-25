@@ -26,7 +26,7 @@ export interface Bookmark {
   label: string;
 }
 
-interface AppState {
+export interface AppState {
   // campus data
   locations: CampusLocation[];
   setLocations: (l: CampusLocation[]) => void;
