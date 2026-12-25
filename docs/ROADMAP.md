@@ -87,8 +87,14 @@ real usage* would be genuinely differentiated — not just another IITGN app.
 - [ ] Real production deploy (Vercel secrets + `VERCEL_DEPLOY_ENABLED=true`)
 
 ### P1 — product depth
-- [ ] **Offline PWA** — service worker + IndexedDB journey cache; campus
-      basements and monsoon days kill connectivity.
+- [x] **Offline PWA** — service worker (`public/sw.js`: app-shell precache,
+      cache-first static assets, network-first read-only APIs with stale
+      fallback) + IndexedDB journey/trace mirror (`src/lib/offline/
+      journey-cache.ts`); history & replay work offline with an Offline
+      badge. Shipped in `e2de733` (2026-12-26). Also fixed replay's
+      `/api/journey/:id` → `/api/journeys/:id` 404.
+      Remaining nice-to-have: queue offline journey *writes* (POST/PATCH) for
+      flush on reconnect — currently offline completions are lost.
 - [ ] **Auth (NextAuth + passkeys)** — journeys currently anonymous &
       spoofable; real accounts enable personal speed learning and streaks.
 - [ ] **Server-side rate limiting** (Upstash/Vercel KV) — in-memory limits
