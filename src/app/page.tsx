@@ -30,6 +30,7 @@ import {
   type Settings,
 } from "@/lib/settings";
 import { recordJourney } from "@/lib/walking-stats";
+import { cacheJourneyTrace } from "@/lib/offline/journey-cache";
 import { loadStreak } from "@/lib/campus/streak";
 import { BADGES } from "@/lib/campus/badges";
 import type { MultiRouteResult, RouteResult } from "@/lib/routing/types";
@@ -424,6 +425,16 @@ export default function Home() {
         `Journey recorded · ${actualM > 0 ? (actualM / 1000).toFixed(2) : "?"} km in ${Math.round(actualS / 60)} min. Thank you — predictions improved.`,
       );
       store.refreshStreak(); // update daily walking streak
+      // ── Offline: mirror the GPS trace into IndexedDB for offline replay ─
+      void cacheJourneyTrace(
+        store.journeyId,
+        store.gpsTrace.map((g) => ({
+          lat: g.lat,
+          lng: g.lng,
+          accuracyM: g.accuracyM,
+          capturedTs: new Date(g.ts).toISOString(),
+        })),
+      );
       // ── Collectible milestone badges (tier-based unlocks) ──────────────
       // Read fresh streak from localStorage — `refreshStreak()` above wrote
       // synchronously so this reflects the post-journey value.

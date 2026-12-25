@@ -18,6 +18,11 @@ import {
   PersonStanding,
 } from "lucide-react";
 import { api, type JourneySummary } from "@/lib/api-client";
+import {
+  getCachedJourneys,
+  syncJourneys,
+  fetchJourneyWithTrace,
+} from "@/lib/offline/journey-cache";
 import { MODE_LABELS } from "@/lib/routing/types";
 import { formatDistance, formatDuration } from "@/lib/geo/geo";
 import { cn } from "@/lib/utils";
@@ -57,14 +62,39 @@ export function JourneyHistory({ onReplay, refreshKey }: Props) {
   const [loading, setLoading] = useState(false);
   const [replayingId, setReplayingId] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     setLoading(true);
     api
       .listJourneys("COMPLETED")
-      .then((r) => setJourneys(r.journeys))
-      .catch(() => toast.error("Failed to load journeys"))
-      .finally(() => setLoading(false));
+      .then(async (r) => {
+        if (cancelled) return;
+        setOffline(false);
+        // Mirror fresh server data into IndexedDB for offline use.
+        const cached = await syncJourneys(r.journeys);
+        if (!cancelled) setJourneys(cached);
+      })
+      .catch(async () => {
+        if (cancelled) return;
+        // Offline or server error → serve from the local IndexedDB mirror.
+        const cached = await getCachedJourneys();
+        if (cancelled) return;
+        setOffline(true);
+        setJourneys(cached);
+        if (cached.length > 0) {
+          toast.info("Offline — showing cached journey history.");
+        } else {
+          toast.error("Failed to load journeys");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [refreshKey]);
 
   // Total walks counter
@@ -76,9 +106,9 @@ export function JourneyHistory({ onReplay, refreshKey }: Props) {
   async function handleReplay(j: JourneySummary) {
     setReplayingId(j.id);
     try {
-      const detail = await fetch(`/api/journey/${j.id}`).then((r) => r.json());
+      const detail = await fetchJourneyWithTrace(j.id);
       const trace: Array<[number, number]> = (detail.gpsTrace ?? []).map(
-        (g: { lng: number; lat: number }) => [g.lng, g.lat] as [number, number],
+        (g) => [g.lng, g.lat] as [number, number],
       );
       if (trace.length < 2) {
         toast.info("No GPS trace recorded — showing the straight-line estimate instead.");
@@ -127,6 +157,11 @@ export function JourneyHistory({ onReplay, refreshKey }: Props) {
           Journey History
         </h3>
         <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+          {offline && (
+            <Badge variant="outline" className="text-[9px] border-amber-500/40 text-amber-600 dark:text-amber-400">
+              Offline
+            </Badge>
+          )}
           <span className="flex items-center gap-0.5">
             <Footprints className="h-3 w-3" />
             {journeys.length} walk{journeys.length !== 1 ? "s" : ""}
