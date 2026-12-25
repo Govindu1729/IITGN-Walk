@@ -14,8 +14,6 @@ import { JourneyHistory } from "@/components/navigation/journey-history";
 import { AnalyticsDashboard } from "@/components/analytics/analytics-dashboard";
 import { ToursPanel } from "@/components/tours/tours-panel";
 import { AnnouncementsBanner } from "@/components/announcements/announcements-banner";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { SettingsPanel } from "@/components/settings/settings-panel";
 import { AchievementsPanel } from "@/components/gamification/achievements-panel";
 import { ChallengesPanel } from "@/components/gamification/challenges-panel";
 import { SafetyPanel } from "@/components/safety/safety-panel";
@@ -40,7 +38,6 @@ import {
   Footprints,
   Map as MapIcon,
   BarChart3,
-  Info,
   Loader2,
   Navigation2,
   History,
@@ -54,7 +51,6 @@ import {
   GraduationCap,
   Share2,
   Link2,
-  Languages,
   Compass,
   Siren,
   Layers,
@@ -70,13 +66,6 @@ import {
   Route,
   TrendingUp,
 } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CATEGORY_LABELS } from "@/lib/routing/types";
@@ -84,8 +73,8 @@ import { pathLengthM, haversine } from "@/lib/geo/geo";
 import { getPoiDetails, isPoiOpen } from "@/lib/campus/poi-details";
 import { hasIndoorPlan } from "@/lib/campus/indoor-plans";
 import { IndoorPlanView } from "@/components/map/indoor-plan-view";
-import { WeatherWidget } from "@/components/weather-widget";
 import { OfflineIndicator } from "@/components/offline-indicator";
+import { HeaderControls } from "@/components/header-controls";
 import { cn } from "@/lib/utils";
 import { SmartSuggestions, type SmartSuggestionData } from "@/components/planner/smart-suggestions";
 import { SchedulePanel } from "@/components/schedule/schedule-panel";
@@ -104,7 +93,6 @@ export default function Home() {
   const [tab, setTab] = useState<Tab>("navigate");
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
   const [replayTrace, setReplayTrace] = useState<[number, number][]>([]);
   const [replayLabel, setReplayLabel] = useState<string | null>(null);
   const [poiSelected, setPoiSelected] = useState<CampusLocation | null>(null);
@@ -815,67 +803,19 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5">
-            {settings.showWeatherWidget && (
-              <WeatherWidget
-                compact
-                onWeatherLoaded={setWeatherData}
-              />
-            )}
-            {store.journeyId && (
-              <Badge className="bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">
-                <span className="mr-1 inline-flex h-1.5 w-1.5 animate-pulse rounded-full bg-teal-600" />
-                live
-              </Badge>
-            )}
-            {replayLabel && (
-              <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                <History className="mr-1 h-3 w-3" />
-                replay
-                <button
-                  className="ml-1 hover:text-emerald-900 dark:hover:text-emerald-100"
-                  onClick={() => {
-                    setReplayTrace([]);
-                    setReplayLabel(null);
-                  }}
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </Badge>
-            )}
-            <ThemeToggle />
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 gap-1"
-              onClick={() => {
-                // Cycle en → hi → gu → en (LOCALES order, wrapping).
-                const idx = LOCALES.findIndex((l) => l.code === lang);
-                const next = LOCALES[(idx + 1) % LOCALES.length];
-                setLang(next.code);
-              }}
-              aria-label="Toggle language"
-              title={`Switch language — ${LOCALES.filter((l) => l.code !== lang)
-                .map((l) => l.label)
-                .join(" / ")}`}
-            >
-              <Languages className="h-4 w-4" />
-            </Button>
-            <SettingsPanel onSettingsChange={setSettings} />
-            <Dialog open={aboutOpen} onOpenChange={setAboutOpen}>
-              <DialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
-                  <Info className="h-4 w-4" />
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-h-[80vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>About IITGN Walk</DialogTitle>
-                </DialogHeader>
-                <AboutContent />
-              </DialogContent>
-            </Dialog>
-          </div>
+          <HeaderControls
+            journeyId={store.journeyId}
+            replayLabel={replayLabel}
+            onClearReplay={() => {
+              setReplayTrace([]);
+              setReplayLabel(null);
+            }}
+            lang={lang}
+            onLangChange={setLang}
+            settings={settings}
+            onSettingsChange={setSettings}
+            onWeatherLoaded={setWeatherData}
+          />
         </div>
       </header>
 
@@ -1495,67 +1435,3 @@ function LegendRow({
   );
 }
 
-function AboutContent() {
-  return (
-    <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-      <p>
-        <strong className="text-foreground">IITGN Walk</strong> is a
-        campus-specific walking navigation platform for IIT Gandhinagar. Unlike
-        generic map apps, the routing graph is built from IITGN&apos;s internal
-        roads, paths and decision nodes — not third-party street tiles.
-      </p>
-      <ul className="ml-4 list-disc space-y-1">
-        <li>
-          <strong className="text-foreground">Multi-objective routing:</strong>{" "}
-          computes fastest, shortest, easiest and one alternative route
-          simultaneously — the shortest route is not assumed to be the fastest.
-        </li>
-        <li>
-          <strong className="text-foreground">Turn-by-turn directions:</strong>{" "}
-          every route comes with landmark-based walking steps.
-        </li>
-        <li>
-          <strong className="text-foreground">Mode-aware ETAs:</strong> Relaxed /
-          Normal / Hurry profiles, each with a tunable default speed.
-        </li>
-        <li>
-          <strong className="text-foreground">Accessibility filter:</strong>{" "}
-          toggle to exclude routes with stairs and unpaved surfaces.
-        </li>
-        <li>
-          <strong className="text-foreground">Continuous learning:</strong> after
-          each completed journey the campus-level walking speed is recomputed as
-          Σdistance / Σtime, blended with defaults until enough samples exist.
-        </li>
-        <li>
-          <strong className="text-foreground">Journey history &amp; replay:</strong>{" "}
-          past walks are stored and can be replayed on the map.
-        </li>
-        <li>
-          <strong className="text-foreground">Click-to-plan:</strong> tap any
-          building on the map to set it as your start or destination.
-        </li>
-        <li>
-          <strong className="text-foreground">Share &amp; bookmark:</strong>{" "}
-          share route links and bookmark your favourite routes for quick access.
-        </li>
-        <li>
-          <strong className="text-foreground">Map layer controls:</strong>{" "}
-          toggle visibility of buildings, paths, green areas, POIs, and network nodes.
-        </li>
-        <li>
-          <strong className="text-foreground">Privacy-first:</strong> only
-          anonymised GPS coordinates, timestamps and mode are stored.
-        </li>
-        <li>
-          <strong className="text-foreground">Modular:</strong> the map, routing
-          engine, API, database and analytics are independent and replaceable.
-        </li>
-      </ul>
-      <p className="rounded-lg border bg-muted/40 p-2 text-xs">
-        The campus network shown here is a manually-entered seed reconstruction.
-        Replace the seed data with a verified survey to go to production.
-      </p>
-    </div>
-  );
-}
