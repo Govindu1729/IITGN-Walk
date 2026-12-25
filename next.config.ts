@@ -2,11 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  /* config options here */
+  // Type errors must fail the build — CI runs `tsc --noEmit` as the gate,
+  // and swallowing errors here would let broken code reach production.
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
-  reactStrictMode: false,
+  // Strict mode surfaces double-render and effect-cleanup bugs in dev.
+  reactStrictMode: true,
   allowedDevOrigins: ["*.space-z.ai"],
 };
 
