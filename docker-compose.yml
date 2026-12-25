@@ -1,0 +1,40 @@
+name: iitgn-walk
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: iitgn
+      POSTGRES_DB: iitgn_walk
+      # Dev-only trust auth on the internal docker network: no password in
+      # the repo. Host port binding is loopback-only (see below).
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iitgn -d iitgn_walk"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      # Host port 5433, loopback-only — host 5432 is taken by another local
+      # Postgres, and auth is trust so never expose beyond localhost.
+      - "127.0.0.1:5433:5432" # local tooling (psql/prisma studio)
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://iitgn@db:5432/iitgn_walk
+      NODE_ENV: production
+      PORT: 3000
+    ports:
+      # Host port 3001 — 3000 is taken by another local container (indicbench).
+      - "3001:3000"
+
+volumes:
+  pgdata:
