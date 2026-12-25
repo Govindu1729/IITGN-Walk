@@ -166,3 +166,4 @@ htmlcov/
 .nyc_output/
 ```
 .neon
+/.openclaw/
