@@ -98,7 +98,9 @@ jobs:
     name: Deploy to Vercel
     runs-on: ubuntu-latest
     needs: [lint, build, db-check]
-    if: github.ref == 'refs/heads/main'
+    # Deploy only when explicitly enabled (repo variable VERCEL_DEPLOY_ENABLED=true)
+    # and Vercel secrets are configured. Skipped otherwise so the pipeline stays green.
+    if: github.ref == 'refs/heads/main' && vars.VERCEL_DEPLOY_ENABLED == 'true'
     
     steps:
       - name: Checkout repository
