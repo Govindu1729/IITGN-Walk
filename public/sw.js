@@ -15,13 +15,22 @@
 // Version bumps: change CACHE_VERSION when the strategy changes so old
 // caches are cleaned up on activation.
 
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const SHELL_CACHE = `shell-${CACHE_VERSION}`;
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const API_CACHE = `api-${CACHE_VERSION}`;
 const API_CACHE_CAP = 60; // max entries kept in the API cache
 
-const PRECACHE_URLS = ["/", "/manifest.json", "/logo.svg"];
+const PRECACHE_URLS = [
+  "/",
+  "/manifest.json",
+  "/logo.svg",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/icon-maskable-512.png",
+  "/icons/apple-touch-icon.png",
+  "/icons/opengraph.png",
+];
 
 // API prefixes whose GET responses are safe to serve offline.
 // Write endpoints (journeys POST/PATCH, route-compute, tts) are excluded —

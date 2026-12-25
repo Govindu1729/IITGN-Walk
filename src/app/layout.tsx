@@ -31,12 +31,35 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "IITGN Walk" }],
   manifest: "/manifest.json",
-  icons: { icon: "/logo.svg" },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    shortcut: [{ url: "/logo.svg", type: "image/svg+xml" }],
+  },
   openGraph: {
     title: "IITGN Walk — Campus Navigation Intelligence",
     description:
       "Campus-specific smart walking route & travel-time platform for IIT Gandhinagar.",
     type: "website",
+    siteName: "IITGN Walk",
+    images: [
+      {
+        url: "/icons/opengraph.png",
+        width: 1200,
+        height: 630,
+        alt: "IITGN Walk — campus navigation intelligence",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "IITGN Walk — Campus Navigation Intelligence",
+    description:
+      "Campus-specific smart walking route & travel-time platform for IIT Gandhinagar.",
+    images: ["/icons/opengraph.png"],
   },
 };
 
@@ -44,7 +67,11 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#0d9488",
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0d9488" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a2a24" },
+  ],
 };
 
 export default function RootLayout({
