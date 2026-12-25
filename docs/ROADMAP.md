@@ -93,8 +93,9 @@ real usage* would be genuinely differentiated — not just another IITGN app.
       spoofable; real accounts enable personal speed learning and streaks.
 - [ ] **Server-side rate limiting** (Upstash/Vercel KV) — in-memory limits
       reset on serverless cold starts.
-- [ ] **page.tsx decomposition** — extract tab panels (Navigate/History/
-      Analytics/Tours/Events) into route-group components.
+- [~] **page.tsx decomposition** — tab panels were already small; instead
+      extracted the 250-line POI detail card, map legend, and footer
+      (1437 → 1183 lines). Remaining: Navigate tab body → component.
 
 ### P2 — differentiation
 - [ ] **Indoor routing** for hostels/LHC library (the Concordia lesson:
