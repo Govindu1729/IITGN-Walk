@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["bun-types"],
+    "noEmit": true
+  },
+  "include": ["src/**/*.test.ts", "next-env.d.ts"],
+  "exclude": ["node_modules"]
+}

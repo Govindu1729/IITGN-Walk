@@ -46,6 +46,24 @@ function edge(
   };
 }
 
+/** Narrow a fixture RawEdge to the coerced GraphEdge shape for direct cost-fn use. */
+function asEdge(raw: RawEdge): GraphEdge {
+  return {
+    slug: raw.slug,
+    from: raw.from,
+    to: raw.to,
+    distanceM: raw.distanceM,
+    estTimeSec: raw.estTimeSec,
+    roadType: raw.roadType,
+    walkable: raw.walkable,
+    lighting: (raw.lighting ?? undefined) as GraphEdge["lighting"],
+    surfaceType: (raw.surfaceType ?? undefined) as GraphEdge["surfaceType"],
+    slope: raw.slope ?? undefined,
+    trafficLevel: (raw.trafficLevel ?? undefined) as GraphEdge["trafficLevel"],
+    notes: raw.notes ?? undefined,
+  };
+}
+
 /**
  * A line graph A --100m-- B --100m-- C, plus a bypass A --500m-- C.
  * Shortest path A→C should be A-B-C (200m), not the bypass.
@@ -225,14 +243,17 @@ describe("effectiveSpeed", () => {
 describe("predictedEdgeTime", () => {
   test("time = distance / (mode speed * road-type factor)", () => {
     // fixture edges use roadType PATH, whose speed factor is 1.05
-    const e = edge("e1", "A", "B", 100);
+    const g = buildGraph([node("A", 23.21, 72.6), node("B", 23.211, 72.601)], [
+      edge("e1", "A", "B", 100),
+    ]);
+    const e = g.edges[0];
     const t = predictedEdgeTime(e, "NORMAL", DEFAULT_SPEED_MPS.NORMAL);
     expect(t).toBeCloseTo(100 / (DEFAULT_SPEED_MPS.NORMAL * 1.05));
   });
 
   test("STEPS slow you down vs PATH", () => {
-    const path = edge("e1", "A", "B", 100, { roadType: "PATH" });
-    const steps = edge("e2", "A", "B", 100, { roadType: "STEPS" });
+    const path = asEdge(edge("e1", "A", "B", 100, { roadType: "PATH" }));
+    const steps = asEdge(edge("e2", "A", "B", 100, { roadType: "STEPS" }));
     const speed = DEFAULT_SPEED_MPS.NORMAL;
     expect(predictedEdgeTime(steps, "NORMAL", speed)).toBeGreaterThan(
       predictedEdgeTime(path, "NORMAL", speed),
@@ -242,24 +263,24 @@ describe("predictedEdgeTime", () => {
 
 describe("edgeDifficulty", () => {
   test("a plain concrete path is easy (low difficulty)", () => {
-    const e = edge("e1", "A", "B", 100, {
+    const e = asEdge(edge("e1", "A", "B", 100, {
       roadType: "PATH",
       lighting: "GOOD",
       surfaceType: "CONCRETE",
       slope: 0,
       trafficLevel: "LOW",
-    });
+    }));
     expect(edgeDifficulty(e)).toBeLessThan(10);
   });
 
   test("dark steep steps are hard (high difficulty)", () => {
-    const e = edge("e1", "A", "B", 100, {
+    const e = asEdge(edge("e1", "A", "B", 100, {
       roadType: "STEPS",
       lighting: "NONE",
       surfaceType: "DIRT",
       slope: 0.4,
       trafficLevel: "HIGH",
-    });
+    }));
     expect(edgeDifficulty(e)).toBeGreaterThan(40);
   });
 });
@@ -267,13 +288,13 @@ describe("edgeDifficulty", () => {
 describe("makeCostFn", () => {
   test("SHORTEST costs in metres", () => {
     const cost = makeCostFn("SHORTEST");
-    const e = edge("e1", "A", "B", 250);
+    const e = asEdge(edge("e1", "A", "B", 250));
     expect(cost(e, "NORMAL", DEFAULT_SPEED_MPS.NORMAL)).toBe(250);
   });
 
   test("FASTEST costs in seconds and scales with mode speed", () => {
     const cost = makeCostFn("FASTEST");
-    const e = edge("e1", "A", "B", 100, { roadType: "ROAD" });
+    const e = asEdge(edge("e1", "A", "B", 100, { roadType: "ROAD" }));
     const relaxed = cost(e, "RELAXED", DEFAULT_SPEED_MPS.RELAXED);
     const hurry = cost(e, "HURRY", DEFAULT_SPEED_MPS.HURRY);
     expect(hurry).toBeLessThan(relaxed);
@@ -281,17 +302,17 @@ describe("makeCostFn", () => {
 
   test("EASIEST penalises hard edges more than easy ones", () => {
     const cost = makeCostFn("EASIEST");
-    const easy = edge("easy", "A", "B", 120, {
+    const easy = asEdge(edge("easy", "A", "B", 120, {
       roadType: "PATH",
       lighting: "GOOD",
       surfaceType: "CONCRETE",
       slope: 0,
-    });
-    const hard = edge("hard", "A", "B", 100, {
+    }));
+    const hard = asEdge(edge("hard", "A", "B", 100, {
       roadType: "STEPS",
       lighting: "NONE",
       slope: 0.5,
-    });
+    }));
     // hard edge is shorter in distance but should cost more under EASIEST
     expect(cost(hard, "NORMAL", DEFAULT_SPEED_MPS.NORMAL)).toBeGreaterThan(
       cost(easy, "NORMAL", DEFAULT_SPEED_MPS.NORMAL),
@@ -299,15 +320,15 @@ describe("makeCostFn", () => {
   });
 
   test("penaltyEdges multiply cost (used for alternatives)", () => {
-    const e = edge("e1", "A", "B", 100);
+    const e = asEdge(edge("e1", "A", "B", 100));
     const base = makeCostFn("SHORTEST")(e, "NORMAL", 1);
     const penalised = makeCostFn("SHORTEST", new Set(["e1"]), 3)(e, "NORMAL", 1);
     expect(penalised).toBe(base * 3);
   });
 
   test("avoidShaded customisation raises cost of poorly lit edges", () => {
-    const dark = edge("dark", "A", "B", 100, { lighting: "NONE" });
-    const lit = edge("lit", "A", "B", 100, { lighting: "GOOD" });
+    const dark = asEdge(edge("dark", "A", "B", 100, { lighting: "NONE" }));
+    const lit = asEdge(edge("lit", "A", "B", 100, { lighting: "GOOD" }));
     const costNone = makeCostFn("SHORTEST")(dark, "NORMAL", 1);
     const costAvoid = makeCostFn("SHORTEST", new Set(), 1, { avoidShaded: true })(
       dark,
