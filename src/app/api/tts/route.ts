@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { apiServerError } from "@/lib/api-error";
+import { withRateLimit } from "@/lib/rate-limit";
 
-export async function POST(req: NextRequest) {
+// TTS calls a paid external SDK — keep it tightly throttled (10 req/min/IP).
+export const POST = withRateLimit(
+  async (req: NextRequest): Promise<NextResponse> => {
   try {
     const body = await req.json();
     const text = body.text as string;
@@ -88,4 +91,6 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return apiServerError("Internal TTS error", "TTS_ERROR", err);
   }
-}
+  },
+  { maxRequests: 10, windowMs: 60_000 },
+);

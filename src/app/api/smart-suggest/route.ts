@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { apiServerError } from "@/lib/api-error";
+import { withRateLimit } from "@/lib/rate-limit";
 
 export interface SmartSuggestion {
   from: string;
@@ -10,7 +11,9 @@ export interface SmartSuggestion {
   confidence: number; // 0..1
 }
 
-export async function GET(req: NextRequest) {
+// Smart-suggest may call a paid LLM — throttle to 15 req/min/IP.
+export const GET = withRateLimit(
+  async (req: NextRequest): Promise<NextResponse> => {
   try {
     const url = new URL(req.url);
     const hour = parseInt(url.searchParams.get("hour") ?? String(new Date().getHours()), 10);
@@ -100,7 +103,9 @@ export async function GET(req: NextRequest) {
   } catch (err) {
     return apiServerError("Internal smart-suggest error", "SMART_SUGGEST_ERROR", err);
   }
-}
+  },
+  { maxRequests: 15, windowMs: 60_000 },
+);
 
 /**
  * Time-of-day + weather heuristic suggestion engine.
