@@ -112,6 +112,27 @@ datasource db {
 }
 ```
 
+### `P6001: URL must start with prisma:// or prisma+postgres://`
+
+The generated Prisma client is the **edge-only** variant, which only speaks
+Accelerate URLs. This happens if anything ran `prisma generate --no-engine`.
+Fix: run a full `bunx prisma generate` (no flags), or use the Docker build —
+the Dockerfile generates the full client before `next build`. Never add a
+generate step with `--no-engine` to the `build` script. See prisma/prisma#27253.
+
+### Docker quick start
+
+```bash
+docker compose up -d
+# app: http://localhost:3001  (loopback)
+# Postgres 17: loopback :5433, internal-only trust auth
+```
+
+The image is a 3-stage build (Bun builder → Prisma CLI → node:22-alpine
+runtime, non-root). Schema is pushed at container boot; healthcheck hits
+`/api/health`. Secrets (`.env*`) are excluded from the image via
+`.dockerignore` — pass `DATABASE_URL` through compose environment.
+
 ### Environment Variables Not Working
 Verify with:
 ```bash

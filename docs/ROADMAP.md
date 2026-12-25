@@ -85,6 +85,12 @@ real usage* would be genuinely differentiated — not just another IITGN app.
       reconstruction. One accurate survey (OSM + walked GPS traces) upgrades
       every ETA. This is the single highest-leverage data task.
 - [ ] Real production deploy (Vercel secrets + `VERCEL_DEPLOY_ENABLED=true`)
+- [x] **Docker deployment** — `7e2bffa`: 3-stage Dockerfile (Bun builder →
+      Prisma CLI → node:22-alpine runtime, non-root, healthcheck, schema push
+      at boot) + `docker-compose.yml` (app loopback :3001, Postgres 17).
+      Also fixed the P6001 landmine: the `build` script's
+      `prisma generate --no-engine` overwrote the full client with an
+      edge-only one (`96437c6`; cf. prisma/prisma#27253).
 
 ### P1 — product depth
 - [x] **Offline PWA** — service worker (`public/sw.js`: app-shell precache,
