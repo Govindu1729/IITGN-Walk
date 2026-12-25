@@ -22,6 +22,8 @@ export interface WeatherData {
   impactFactor: number;
   description: string;
   icon: string;
+  /** "live" = real data from wttr.in; "simulated" = climate-band fallback */
+  source?: "live" | "simulated";
 }
 
 const CONDITION_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -128,6 +130,14 @@ export function WeatherWidget({ compact = false, onWeatherLoaded }: Props) {
             <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
               {weather.condition}
             </span>
+            {weather.source === "simulated" && (
+              <span
+                className="text-[8px] uppercase tracking-wide text-muted-foreground/60"
+                title="Live weather unavailable — showing a climate estimate for this time of year"
+              >
+                est.
+              </span>
+            )}
           </div>
           <div className="mt-0.5 flex items-center gap-2.5 text-[10px] text-muted-foreground">
             <span className="flex items-center gap-0.5">

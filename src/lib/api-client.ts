@@ -74,6 +74,8 @@ export interface WeatherData {
   impactFactor: number;
   description: string;
   icon: string;
+  /** "live" = real data from wttr.in; "simulated" = climate-band fallback */
+  source?: "live" | "simulated";
 }
 
 export interface WalkingProfile {
