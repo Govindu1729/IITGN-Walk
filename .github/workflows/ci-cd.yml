@@ -41,6 +41,9 @@ jobs:
       - name: Type check
         run: bunx tsc --noEmit
 
+      - name: Unit tests (routing engine)
+        run: bun test src/lib/routing/
+
   # -------------------------------------------------------------------------
   # BUILD
   # -------------------------------------------------------------------------
