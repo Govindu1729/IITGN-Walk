@@ -9,7 +9,7 @@
 import { describe, test, expect } from "bun:test";
 import { buildGraph, nearestNode, type RawNode, type RawEdge } from "./graph";
 import { dijkstra } from "./dijkstra";
-import { astar } from "./astar";
+import { astar, astarBidirectional } from "./astar";
 import {
   effectiveSpeed,
   makeCostFn,
@@ -340,5 +340,87 @@ describe("makeCostFn", () => {
     expect(
       customizationMultiplier(lit, { avoidShaded: true }),
     ).toBe(1);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Bidirectional A* (large-graph path)
+// ---------------------------------------------------------------------------
+
+describe("astarBidirectional", () => {
+  /**
+   * Build a grid graph n×n with unit-weight edges between neighbours.
+   * Grids are the classic stress test for bidirectional search: many
+   * equal-cost shortest paths, dense expansion, easy to verify optimality.
+   */
+  function gridGraph(n: number): Graph {
+    const nodes: RawNode[] = [];
+    const edges: RawEdge[] = [];
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        nodes.push(node(`n${r}_${c}`, 23.0 + r * 0.001, 72.0 + c * 0.001));
+        if (c + 1 < n) edges.push(edge(`h${r}_${c}`, `n${r}_${c}`, `n${r}_${c + 1}`, 100));
+        if (r + 1 < n) edges.push(edge(`v${r}_${c}`, `n${r}_${c}`, `n${r + 1}_${c}`, 100));
+      }
+    }
+    return buildGraph(nodes, edges);
+  }
+
+  const unitCost = (e: GraphEdge) => e.distanceM; // direction-independent
+
+  test("finds optimal cost on a 30x30 grid (matches Dijkstra)", () => {
+    const g = gridGraph(30);
+    const start = "n0_0";
+    const goal = "n29_29";
+    const dijk = dijkstra(g, start, goal, unitCost);
+    const bi = astarBidirectional(g, start, goal, unitCost, "NORMAL", 1.25);
+    expect(bi).not.toBeNull();
+    expect(bi!.cost).toBeCloseTo(dijk!.cost, 6);
+  });
+
+  test("returns a valid contiguous path with matching edges", () => {
+    const g = gridGraph(20);
+    const start = "n0_0";
+    const goal = "n19_19";
+    const res = astarBidirectional(g, start, goal, unitCost, "NORMAL", 1.25);
+    expect(res).not.toBeNull();
+    expect(res!.path[0]).toBe(start);
+    expect(res!.path[res!.path.length - 1]).toBe(goal);
+    expect(res!.path.length).toBe(res!.edges.length + 1);
+    // Every edge connects consecutive path nodes (in some direction).
+    const bySlug = new Map(g.edges.map((e) => [e.slug, e]));
+    for (let i = 0; i < res!.edges.length; i++) {
+      const e = bySlug.get(res!.edges[i])!;
+      const a = res!.path[i];
+      const b = res!.path[i + 1];
+      const connects =
+        (e.from === a && e.to === b) || (e.from === b && e.to === a);
+      expect(connects).toBe(true);
+    }
+  });
+
+  test("start==goal and missing-node edge cases", () => {
+    const g = gridGraph(5);
+    const same = astarBidirectional(g, "n0_0", "n0_0", unitCost, "NORMAL", 1.25);
+    expect(same).toEqual({ cost: 0, path: ["n0_0"], edges: [] });
+    const missing = astarBidirectional(g, "n0_0", "nope", unitCost, "NORMAL", 1.25);
+    expect(missing).toBeNull();
+  });
+
+  test("disconnected graph returns null", () => {
+    const g = buildGraph(
+      [node("A", 23.0, 72.0), node("B", 23.001, 72.001), node("C", 23.002, 72.002)],
+      [edge("eAB", "A", "B", 100)], // C isolated
+    );
+    const res = astarBidirectional(g, "A", "C", unitCost, "NORMAL", 1.25);
+    expect(res).toBeNull();
+  });
+
+  test("astar() dispatches to bidirectional on large graphs", () => {
+    // 25x25 = 625 nodes >= BIDIRECTIONAL_MIN_NODES (400)
+    const g = gridGraph(25);
+    const res = astar(g, "n0_0", "n24_24", unitCost, "NORMAL", 1.25);
+    expect(res).not.toBeNull();
+    expect(res!.cost).toBeCloseTo(100 * 48, 6); // 24+24 steps of 100m
   });
 });
